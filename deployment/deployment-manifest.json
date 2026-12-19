@@ -1,0 +1,105 @@
+{
+  "version": "1.4.1",
+  "upstream": "https://github.com/litmers-dev/litpage",
+  "revision": "e4b70e01a70f1625a84e8ea7557aa66d2ef007bf",
+  "image": "litpage-trial:reference-colors.2",
+  "origin": "http://127.0.0.1:18301",
+  "ai_provider": "Sub2API Responses API",
+  "model": "gpt-6-luna",
+  "tunnel": "existing it03-accounting-trial named tunnel; enabled user service",
+  "notion_import": {
+    "source_sha256": "78c21c7889417bf959c32382ab5716ce933fe8962f3338fcbf66fc834355bec4",
+    "files": 514,
+    "markdown": 339,
+    "source_databases": 5,
+    "source_rows": 266,
+    "source_cells": 2056,
+    "source_missing_references": 25,
+    "owner_private": true
+  },
+  "image_id": "sha256:54c9d834d8adf014ba15ea52864b05ee93a72e79548f11096864cfacf426d549",
+  "public_url": "https://litpage-trial.easyrentbali.com",
+  "ai_adapter_smoke": "passed gpt-6-luna",
+  "notion_fidelity": {
+    "reference": "authorized offline Notion schema/page/block snapshot",
+    "mapped_properties": 22,
+    "colored_options": 63,
+    "status_groups": 9,
+    "native_body_documents": 323,
+    "source_markdown_fallbacks": 16,
+    "native_body_blocks": 11012,
+    "private_jpeg_previews": 3,
+    "source_snapshot_cell_differences": 17,
+    "source_option_order_differences": 9,
+    "perfect_parity": false,
+    "reusable_runner": "notion_pipeline.py",
+    "user_records_and_views_preserved": true
+  },
+  "base_image_id": "sha256:2f7c51882743476b9692cefc9cd77a6401547c6d413fb6ff6852ae0eee6ce4ba",
+  "patches": [
+    {
+      "path": "patches/list-alignment.patch",
+      "sha256": "85344d15388d6d4c8029c1abf450be5e11c753ab2db5a9c5043f7f761a76be82"
+    },
+    {
+      "path": "patches/table-layout.patch",
+      "sha256": "5258d268652a2d67b245b89cf5cda87c5d187cd53935cf5d576d440f3965b58c"
+    },
+    {
+      "path": "patches/reference-palette.patch",
+      "sha256": "e884ce5d1d011b9e6cfe39beecde10cdad7a7a50588978ff634b4ecfe2cdc365"
+    },
+    {
+      "path": "patches/table-fit.ts",
+      "sha256": "850fa882ffcc2ce63842ffbba0e7771e6a13857756015a0997b7ad4cd2c9ae39"
+    },
+    {
+      "path": "patches/reference-palette.css",
+      "sha256": "4026194f76db66f629248214f2b388a8503e28b7119f77e01eed5eb86bcfb50a"
+    }
+  ],
+  "additional_imports": [
+    {
+      "sourceURL": "https://d.kuku.lu/nw5m77sta",
+      "sourceFormat": "notion_html_csv",
+      "cleanArchiveSHA256": "b051f4fcb67b4a15a5e1bfafc09d6703e06ab55763ee123d80482856ab92bbdb",
+      "rootId": "6a43d278-9ce2-595f-ad26-9c8753470dcb",
+      "includedFiles": 690,
+      "excludedAttachments": 121,
+      "maxAttachmentBytes": 1000000,
+      "sourceHTMLFiles": 522,
+      "sourceCSVRows": 494,
+      "htmlOnlyRows": 13,
+      "totalDatabaseRows": 507,
+      "sourceDatabases": 39,
+      "sourceBodyMissing": 32,
+      "nativeProperties": 110,
+      "representedColoredOptions": 58,
+      "ownerPrivate": true
+    }
+  ],
+  "clean_exports": [
+    {
+      "sourceURL": "https://d.kuku.lu/nw5m77sta",
+      "path": "/home/it03/Downloads/Notion - Clean HTML Export - 1 MB attachments.zip",
+      "sha256": "b051f4fcb67b4a15a5e1bfafc09d6703e06ab55763ee123d80482856ab92bbdb",
+      "includedFiles": 690,
+      "excludedFiles": 121
+    },
+    {
+      "sourceURL": "https://d.kuku.lu/64xxddmwb",
+      "path": "/home/it03/Downloads/Notion - Clean Markdown Export - 1 MB attachments.zip",
+      "sha256": "1148c45b8a43dcbc1a0f4b77f13890103c182494c23d4ba762fde0c965151233",
+      "includedFiles": 767,
+      "excludedFiles": 121
+    }
+  ],
+  "notion_export_views": {
+    "views": 78,
+    "rowAppearances": 475,
+    "semantics": "native shared collection views preserving exported membership; unexported original saved filters unavailable",
+    "sourceHash": "b051f4fcb67b4a15a5e1bfafc09d6703e06ab55763ee123d80482856ab92bbdb",
+    "perfectParity": false
+  },
+  "retention_tag": "litpage-trial:retain-54c9d834d8adf014"
+}

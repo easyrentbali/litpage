@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/easyrentbali/litpage",
+  "upstream": "https://github.com/litmers-dev/litpage",
+  "upstreamBase": "e4b70e01a70f1625a84e8ea7557aa66d2ef007bf",
+  "originalImplementationCommits": [
+    "5760e050405809e1a02663dbcb8ac4df460147a5",
+    "6348bbcffa3e1a2090f694a5b1288487c1649a54",
+    "a4a8502fe6d7b755f4ab18ac9b28d8ecfec0c164"
+  ],
+  "originalImplementationRepository": "https://github.com/easyrentbali/x-dashboard-1-test",
+  "nativeSourceSHA256": {
+    "apps/web/src/features/database/DatabaseView.tsx": "d85576f74aa8713a2e7c17b46948f8e06144019c89effd29565b0951b1fb4870",
+    "apps/web/src/features/database/views/list/ListView.view.tsx": "d7a848e0d61823c68f29f615183e7ce167f9894b12cdd3b01c75fdc30caf81ab",
+    "apps/web/src/features/database/views/list/list.css": "a4ffe3030f14e8c5efb3e7323fda13d094d9dff7b551988c8effd38c996f8790",
+    "apps/web/src/features/database/views/table/TableView.view.tsx": "223cd0615dd393a2e8f3bf96948dd899783581e7d71d296d81d68c93d70e6e9f",
+    "apps/web/src/features/database/views/table/table-fit.ts": "850fa882ffcc2ce63842ffbba0e7771e6a13857756015a0997b7ad4cd2c9ae39",
+    "apps/web/src/styles/base.css": "6cab9d732f4274ab30a559c90d2758426879932ad8018fd15a688e5e047ff501",
+    "apps/web/src/styles/reference-palette.css": "4026194f76db66f629248214f2b388a8503e28b7119f77e01eed5eb86bcfb50a"
+  },
+  "matchesInstalledAppFilesAtMigration": true,
+  "installedImageAtMigration": "sha256:54c9d834d8adf014ba15ea52864b05ee93a72e79548f11096864cfacf426d549",
+  "toolingSource": "deployment/; copied maintained source with standalone Docker/config/provider helpers",
+  "historicalPatches": "deployment/patches/; native files are authoritative",
+  "dataIncluded": false,
+  "liveDeploymentChanged": false,
+  "license": "MIT; upstream attribution preserved"
+}

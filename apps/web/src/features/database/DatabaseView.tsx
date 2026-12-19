@@ -4,8 +4,9 @@
 //   inline, 2+     : [title row] [tabs row (pill tabs) · toolbar] then the view body
 //   full page      : page header (CollectionPage) [tabs row · toolbar] then the view body
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { BlockRecord, CollectionRecord, CollectionViewRecord } from '@nc/shared/records.ts';
+import { databasePanePadding } from './views/table/table-fit.ts';
 import { toPlainText, type RichText } from '@nc/shared/richtext.ts';
 import { compactId, expandId } from '@nc/shared/ids.ts';
 import { canEditDatabaseContent, canEditDatabaseStructure, combinedFilter, countActive, defaultFilterOperator, isDatabaseLocked, propertyFiltersOf, viewTypeMeta, type GroupResult } from '@nc/shared/database/index.ts';
@@ -191,8 +192,19 @@ export function DatabaseView({ block, inline, readOnly: hostReadOnly, structureR
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [frameWidth, setFrameWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el || inline) return;
+    const measure = () => setFrameWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inline, view?.id]);
+  const panePad = databasePanePadding(frameWidth, pad);
   const measured = useBleed(bodyRef, inline && allowBleed);
-  const bleed = useMemo(() => (inline ? measured : { left: pad, right: pad, width: null }), [inline, measured, pad]);
+  const bleed = useMemo(() => (inline ? measured : { left: panePad, right: panePad, width: null }), [inline, measured, panePad]);
   const [hovered, setHovered] = useState(false);
   const [search, setSearch] = useState<string | null>(null);
   const [selection, setSelectionState] = useState<string[]>([]);
@@ -201,7 +213,7 @@ export function DatabaseView({ block, inline, readOnly: hostReadOnly, structureR
   const [openFilterId, setOpenFilterId] = useState<string | null>(null);
   // toolbar Filter: with rules it shows/hides the filter bar; without rules it opens the "Filter by…" picker right
   
-  const [filterBarHidden, setFilterBarHidden] = useState(false);
+  const [filterBarHidden, setFilterBarHidden] = useState(!!view?.format?.notion_export_view);
   // title "+ •••": shown while the title is hovered, while a menu opened from them is open, and while one of this
   
   const titleZoneRef = useRef<HTMLDivElement>(null);
@@ -217,7 +229,7 @@ export function DatabaseView({ block, inline, readOnly: hostReadOnly, structureR
   const setSelection = useCallback((v: string[] | ((p: string[]) => string[])) => setSelectionState(v), []);
   useEffect(() => {
     setSelectionState([]);
-    setFilterBarHidden(false);
+    setFilterBarHidden(!!view?.format?.notion_export_view);
   }, [view?.id]);
   // each view starts scrolled to its left edge (the body scroller element is shared between views)
   useLayoutEffect(() => {
@@ -349,6 +361,7 @@ export function DatabaseView({ block, inline, readOnly: hostReadOnly, structureR
       <div
         ref={rootRef}
         className={`nc-db ${inline ? 'inline' : 'full'} ${inline && allowBleed ? 'bleed' : ''} ${multi ? 'multi' : 'single'} ${hovered ? 'hovered' : ''}`}
+        style={!inline ? { '--nc-db-pad': `${panePad}px` } as CSSProperties : undefined}
         data-db-block={block.id}
         data-db-collection={collection.id}
         data-db-view={view.id}

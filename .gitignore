@@ -9,3 +9,12 @@ scripts/node_modules
 # local secrets (AI provider keys and similar) are never committed
 .env.local
 .env.*.local
+
+# Private deployment/import runtime data
+.env
+.env.*
+!.env.example
+*.private.*
+**/__pycache__/
+**/.e2e/
+deployment/.env

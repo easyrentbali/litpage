@@ -1,3 +1,5 @@
+> **Easy Rent fork:** Native app changes and reusable Notion import/deployment tooling are maintained here. See [FORK.md](FORK.md) and [deployment/README.md](deployment/README.md).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-dark.svg">

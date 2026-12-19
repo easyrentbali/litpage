@@ -1,0 +1,71 @@
+--- a/apps/web/src/features/database/views/list/ListView.view.tsx
++++ b/apps/web/src/features/database/views/list/ListView.view.tsx
+@@ -3,9 +3,9 @@
+ import { useEffect, useRef, useState, type ReactNode } from 'react';
+ import type { BlockRecord, CollectionRecord, CollectionViewRecord } from '@nc/shared/records.ts';
+ import type { RichText } from '@nc/shared/richtext.ts';
+-import { getPropertyValue, isEmptyValue, type GroupResult } from '@nc/shared/database/index.ts';
++import type { GroupResult } from '@nc/shared/database/index.ts';
+ import { registerView, type ViewProps } from '../../viewRegistry.ts';
+-import { conditionalBg, makeQueryContext, useConditionalColors, useViewQuery } from '../../data.ts';
++import { conditionalBg, useConditionalColors, useViewQuery } from '../../data.ts';
+ import { useDatabaseContext } from '../../DatabaseContext.tsx';
+ import { moveRow, viewProperties } from '../../actions.ts';
+ import { PropertyCell } from '../../properties/PropertyCell.tsx';
+@@ -26,7 +26,6 @@
+   const fmt = (view.format ?? {}) as Record<string, any>;
+   const editing = db?.editingTitle === row.id;
+   const title = (row.properties?.title as RichText | undefined) ?? [];
+-  const ctx = makeQueryContext();
+   // a new item (+ New page / Shift+Enter) starts with the caret in its title
+   const titleRef = useRef<HTMLDivElement>(null);
+   useEffect(() => {
+@@ -40,7 +39,7 @@
+     window.getSelection()?.removeAllRanges();
+     window.getSelection()?.addRange(r);
+   }, [editing, readOnly]);
+-  const values = props.filter((p) => collection.schema[p] && (collection.schema[p].type === 'checkbox' || !isEmptyValue(getPropertyValue(row, p, collection.schema, ctx))));
++  const values = props.filter((p) => collection.schema[p]);
+   return (
+     <div className={`lit-selectable lit-page-block lit-collection-item nc-list-item ${selected ? 'selected' : ''} ${contextRow ? 'nc-subitem-context' : ''}`} data-block-id={row.id}>
+       <div
+@@ -95,7 +94,7 @@
+         </div>
+         <div className="nc-list-props" onClick={(e) => e.stopPropagation()}>
+           {values.map((p) => (
+-            <div key={p} className="nc-list-prop">
++            <div key={p} className="nc-list-prop" data-property-id={p} aria-label={collection.schema[p].name}>
+               <PropertyCell row={row} schema={collection.schema} propId={p} readOnly={readOnly} view={view} mode="list" />
+             </div>
+           ))}
+--- a/apps/web/src/features/database/views/list/list.css
++++ b/apps/web/src/features/database/views/list/list.css
+@@ -1,19 +1,21 @@
+ /* List view: 30px rows with 1px margins, 6px radius, 22x22 icon box, and 14px title. */
+-.lit-list-view { min-width: calc(100% - 200px); padding-bottom: 4px; }
++.lit-list-view { width: 100%; min-width: 0; box-sizing: border-box; padding-bottom: 4px; }
+ .nc-list-inner { padding: 4px 0; }
+-.nc-list-item { margin: 1px 0; position: relative; }
++.lit-list-view .nc-list-item { width: 100%; max-width: none; margin: 1px 0; position: relative; }
+ .nc-list-item.selected .nc-list-row { background: rgba(129, 140, 248, 0.14); }
+-.nc-list-row { display: flex; align-items: center; height: 30px; border-radius: 6px; padding-inline-start: 4px; cursor: pointer; color: inherit; text-decoration: none; transition: background 20ms ease-in; user-select: none; }
++.nc-list-row { display: flex; align-items: center; min-height: 30px; height: auto; box-sizing: border-box; border-radius: 6px; padding-inline-start: 4px; cursor: pointer; color: inherit; text-decoration: none; transition: background 20ms ease-in; user-select: none; }
+ .nc-list-row:hover { background: var(--lp-bg-interactive-transparent); }
+-.nc-list-title-cell { display: flex; align-items: center; flex: 1 1 auto; min-width: 120px; overflow: hidden; }
++.nc-list-title-cell { display: flex; align-items: center; flex: 1 1 0; min-width: 120px; overflow: hidden; }
+ .nc-list-icon { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; margin-inline-end: 5px; flex-shrink: 0; }
+ .nc-list-icon .lit-icon { color: var(--lp-text-tertiary) !important; }
+ .nc-list-title { font-size: 14px; line-height: 1.5; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lp-text-primary); outline: none; }
+ .nc-list-title.untitled { color: var(--lp-text-tertiary); }
+ .nc-list-title.editing { cursor: text; user-select: text; min-width: 60px; }
+-.nc-list-props { display: flex; align-items: center; justify-content: flex-end; flex-shrink: 1; min-width: 0; overflow: hidden; }
+-.nc-list-prop { padding-inline: 8px; min-width: 100px; max-width: max(150px, 50%); display: flex; justify-content: flex-end; font-size: 14px; overflow: hidden; }
+-.nc-list-prop .nc-property-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.nc-list-props { display: flex; align-items: center; flex: 0 0 auto; min-width: 0; margin-inline-start: 16px; }
++.nc-list-prop { box-sizing: border-box; padding: 3px 8px; width: 144px; min-width: 0; flex: 0 0 144px; display: flex; align-items: center; justify-content: flex-start; font-size: 14px; overflow: hidden; }
++.nc-list-prop .nc-property-cell { width: 100%; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.nc-list-prop .nc-pill { max-width: 100%; min-width: 0; }
++.nc-list-prop .nc-pill-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .nc-list-prop .nc-date-value, .nc-list-prop .nc-text-value { color: var(--lp-text-primary); font-size: 14px; }
+ .nc-list-new { display: inline-flex; align-items: center; height: 30px; padding-inline: 6px 8px; border-radius: 6px; font-size: 14px; color: var(--lp-text-tertiary); cursor: pointer; user-select: none; }
+ .nc-list-new .lit-icon { margin-inline: 1px 8px; color: var(--lp-icon-tertiary); }

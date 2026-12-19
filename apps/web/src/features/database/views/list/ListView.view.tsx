@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { BlockRecord, CollectionRecord, CollectionViewRecord } from '@nc/shared/records.ts';
 import type { RichText } from '@nc/shared/richtext.ts';
-import { getPropertyValue, isEmptyValue, type GroupResult } from '@nc/shared/database/index.ts';
+import type { GroupResult } from '@nc/shared/database/index.ts';
 import { registerView, type ViewProps } from '../../viewRegistry.ts';
-import { conditionalBg, makeQueryContext, useConditionalColors, useViewQuery } from '../../data.ts';
+import { conditionalBg, useConditionalColors, useViewQuery } from '../../data.ts';
 import { useDatabaseContext } from '../../DatabaseContext.tsx';
 import { moveRow, viewProperties } from '../../actions.ts';
 import { PropertyCell } from '../../properties/PropertyCell.tsx';
@@ -26,7 +26,6 @@ function ListRow({ row, view, collection, props, readOnly, selected, color, subi
   const fmt = (view.format ?? {}) as Record<string, any>;
   const editing = db?.editingTitle === row.id;
   const title = (row.properties?.title as RichText | undefined) ?? [];
-  const ctx = makeQueryContext();
   // a new item (+ New page / Shift+Enter) starts with the caret in its title
   const titleRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -40,7 +39,7 @@ function ListRow({ row, view, collection, props, readOnly, selected, color, subi
     window.getSelection()?.removeAllRanges();
     window.getSelection()?.addRange(r);
   }, [editing, readOnly]);
-  const values = props.filter((p) => collection.schema[p] && (collection.schema[p].type === 'checkbox' || !isEmptyValue(getPropertyValue(row, p, collection.schema, ctx))));
+  const values = props.filter((p) => collection.schema[p]);
   return (
     <div className={`lit-selectable lit-page-block lit-collection-item nc-list-item ${selected ? 'selected' : ''} ${contextRow ? 'nc-subitem-context' : ''}`} data-block-id={row.id}>
       <div
@@ -95,7 +94,7 @@ function ListRow({ row, view, collection, props, readOnly, selected, color, subi
         </div>
         <div className="nc-list-props" onClick={(e) => e.stopPropagation()}>
           {values.map((p) => (
-            <div key={p} className="nc-list-prop">
+            <div key={p} className="nc-list-prop" data-property-id={p} aria-label={collection.schema[p].name}>
               <PropertyCell row={row} schema={collection.schema} propId={p} readOnly={readOnly} view={view} mode="list" />
             </div>
           ))}

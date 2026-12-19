@@ -1,5 +1,6 @@
 /* Base styles: fonts, layout metrics and element defaults (colors come from tokens.css). */
 @import './tokens.css';
+@import './reference-palette.css';
 
 :root {
   --font-default: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";

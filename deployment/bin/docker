@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Standard Docker by default; a private host wrapper may be selected explicitly.
+exec "${LITPAGE_DOCKER_COMMAND:-docker}" "$@"

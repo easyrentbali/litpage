@@ -1,0 +1,28 @@
+{
+  "name": "litpage",
+  "services": {
+    "app": {
+      "build": {
+        "context": ".."
+      },
+      "restart": "unless-stopped",
+      "ports": [
+        "127.0.0.1:18301:3001"
+      ],
+      "env_file": [
+        ".env"
+      ],
+      "environment": {
+        "NODE_ENV": "production",
+        "NC_DATA_DIR": "/data",
+        "NC_TRUST_PROXY": "1"
+      },
+      "volumes": [
+        "litpage-data:/data"
+      ]
+    }
+  },
+  "volumes": {
+    "litpage-data": {}
+  }
+}

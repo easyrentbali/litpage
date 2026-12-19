@@ -4,6 +4,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
+import { fitImportedColumns } from './table-fit.ts';
 import type { BlockRecord, CollectionRecord, CollectionViewRecord, PropertySchema } from '@nc/shared/records.ts';
 import type { RichText } from '@nc/shared/richtext.ts';
 import { AGGREGATION_LABELS, DEFAULT_COLUMN_WIDTH, DEFAULT_TITLE_WIDTH, aggregateRows, groupAssignment, savedGroupsFrom, savedGroupsOf, type AggregationResult, type AggregationSpec, type ConditionalColors, type GroupResult } from '@nc/shared/database/index.ts';
@@ -72,10 +73,12 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
   const sub = result.subitems;
   const isOpen = useIsExpanded(view.id);
   const [liveWidths, setLiveWidths] = useState<Record<string, number>>({});
-  const columns = useColumns(view, collection, liveWidths);
+  const baseColumns = useColumns(view, collection, liveWidths);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [availableWidth, setAvailableWidth] = useState(0);
   const fmt = (view.format ?? {}) as Record<string, any>;
   const verticalLines = fmt.hide_table_vertical_lines !== true;
-  const totalWidth = columns.reduce((a, c) => a + c.w, 0);
+
   const inline = db?.inline ?? true;
   const limitFmt = fmt.inline_collection_first_load_limit as { type: string; limit: number } | undefined;
   const firstLimit = inline ? (limitFmt?.type === 'load_limit' ? limitFmt.limit : 50) : Infinity;
@@ -84,6 +87,17 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
   const hasFilter = !!search || !!(fmt.property_filters?.length) || !!(view.query2?.filter as any)?.filters?.length;
   const selection = db?.selection ?? [];
   const bleed = db?.bleed ?? { left: 0, right: 0, width: null };
+  useLayoutEffect(() => {
+    const el = viewportRef.current?.closest('.nc-db-body') as HTMLElement | null;
+    if (!el) return;
+    const measure = () => setAvailableWidth(Math.max(0, el.clientWidth - bleed.left - bleed.right));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [bleed.left, bleed.right, view.id]);
+  const columns = fmt.notion_export_view && !Object.keys(liveWidths).length ? fitImportedColumns(baseColumns, availableWidth) : baseColumns;
+  const totalWidth = columns.reduce((a, c) => a + c.w, 0);
   const location = useLocation();
   const peekId = location.peek?.pageId;
 
@@ -108,7 +122,7 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
       window.removeEventListener('mousemove', move);
       window.removeEventListener('mouseup', up);
       document.body.style.cursor = '';
-      if (w !== startW) updateViewProperty(view, collection.schema, col.property, { width: w }, 'resizeColumn');
+      if (w !== startW) updateViewProperty(view, collection.schema, col.property, { width: w, ...(fmt.notion_export_view ? { notion_import_manual_width: true } : {}) }, 'resizeColumn');
       setLiveWidths((m) => {
         const n = { ...m };
         delete n[col.property];
@@ -124,7 +138,7 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
     const cells = document.querySelectorAll<HTMLElement>(`[data-table-view="${view.id}"] [data-col="${CSS.escape(col.property)}"] .nc-cell-measure`);
     let max = 100;
     cells.forEach((c) => (max = Math.max(max, c.scrollWidth + 20)));
-    updateViewProperty(view, collection.schema, col.property, { width: Math.min(800, Math.ceil(max)) }, 'autofitColumn');
+    updateViewProperty(view, collection.schema, col.property, { width: Math.min(800, Math.ceil(max)), ...(fmt.notion_export_view ? { notion_import_manual_width: true } : {}) }, 'autofitColumn');
   };
 
   const startColumnDrag = (e: React.MouseEvent, col: Column, headerEl: HTMLElement) => {
@@ -202,7 +216,7 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
   }, [totalWidth, inline, pendingAdd]);
   const narrow = narrowByWidth || pendingAdd;
 
-  const rowMinWidth = inline ? 700 : 'calc(100% - 200px)';
+  const rowMinWidth = fmt.notion_export_view && availableWidth ? Math.max(totalWidth, availableWidth - GUTTER) : inline ? 700 : 'calc(100% - 200px)';
   const headerRow = (
     <div className="lit-table-view-header-row" style={{ minWidth: rowMinWidth }}>
       <div className="nc-table-gutter-sticky">
@@ -364,6 +378,7 @@ function TableView({ block, view, collection, readOnly }: ViewProps) {
 
   return (
     <div
+      ref={viewportRef}
       className="lit-table-view"
       data-table-view={view.id}
       style={{ paddingInlineStart: bleed.left, paddingInlineEnd: bleed.right, paddingBottom: inline ? 0 : 180 } as CSSProperties}

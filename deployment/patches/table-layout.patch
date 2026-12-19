@@ -1,0 +1,65 @@
+--- a/apps/web/src/features/database/DatabaseView.tsx
++++ b/apps/web/src/features/database/DatabaseView.tsx
+@@ -7 +7 @@
+-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
++import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+@@ -8,0 +9 @@
++import { databasePanePadding } from './views/table/table-fit.ts';
+@@ -193,0 +195,11 @@
++  const [frameWidth, setFrameWidth] = useState(0);
++  useLayoutEffect(() => {
++    const el = rootRef.current;
++    if (!el || inline) return;
++    const measure = () => setFrameWidth(el.clientWidth);
++    measure();
++    const observer = new ResizeObserver(measure);
++    observer.observe(el);
++    return () => observer.disconnect();
++  }, [inline, view?.id]);
++  const panePad = databasePanePadding(frameWidth, pad);
+@@ -195 +207 @@
+-  const bleed = useMemo(() => (inline ? measured : { left: pad, right: pad, width: null }), [inline, measured, pad]);
++  const bleed = useMemo(() => (inline ? measured : { left: panePad, right: panePad, width: null }), [inline, measured, panePad]);
+@@ -204 +216 @@
+-  const [filterBarHidden, setFilterBarHidden] = useState(false);
++  const [filterBarHidden, setFilterBarHidden] = useState(!!view?.format?.notion_export_view);
+@@ -220 +232 @@
+-    setFilterBarHidden(false);
++    setFilterBarHidden(!!view?.format?.notion_export_view);
+@@ -351,0 +364 @@
++        style={!inline ? { '--nc-db-pad': `${panePad}px` } as CSSProperties : undefined}
+--- a/apps/web/src/features/database/views/table/TableView.view.tsx
++++ b/apps/web/src/features/database/views/table/TableView.view.tsx
+@@ -6,0 +7 @@
++import { fitImportedColumns } from './table-fit.ts';
+@@ -75 +76,3 @@
+-  const columns = useColumns(view, collection, liveWidths);
++  const baseColumns = useColumns(view, collection, liveWidths);
++  const viewportRef = useRef<HTMLDivElement>(null);
++  const [availableWidth, setAvailableWidth] = useState(0);
+@@ -78 +81 @@
+-  const totalWidth = columns.reduce((a, c) => a + c.w, 0);
++
+@@ -86,0 +90,11 @@
++  useLayoutEffect(() => {
++    const el = viewportRef.current?.closest('.nc-db-body') as HTMLElement | null;
++    if (!el) return;
++    const measure = () => setAvailableWidth(Math.max(0, el.clientWidth - bleed.left - bleed.right));
++    measure();
++    const observer = new ResizeObserver(measure);
++    observer.observe(el);
++    return () => observer.disconnect();
++  }, [bleed.left, bleed.right, view.id]);
++  const columns = fmt.notion_export_view && !Object.keys(liveWidths).length ? fitImportedColumns(baseColumns, availableWidth) : baseColumns;
++  const totalWidth = columns.reduce((a, c) => a + c.w, 0);
+@@ -111 +125 @@
+-      if (w !== startW) updateViewProperty(view, collection.schema, col.property, { width: w }, 'resizeColumn');
++      if (w !== startW) updateViewProperty(view, collection.schema, col.property, { width: w, ...(fmt.notion_export_view ? { notion_import_manual_width: true } : {}) }, 'resizeColumn');
+@@ -127 +141 @@
+-    updateViewProperty(view, collection.schema, col.property, { width: Math.min(800, Math.ceil(max)) }, 'autofitColumn');
++    updateViewProperty(view, collection.schema, col.property, { width: Math.min(800, Math.ceil(max)), ...(fmt.notion_export_view ? { notion_import_manual_width: true } : {}) }, 'autofitColumn');
+@@ -205 +219 @@
+-  const rowMinWidth = inline ? 700 : 'calc(100% - 200px)';
++  const rowMinWidth = fmt.notion_export_view && availableWidth ? Math.max(totalWidth, availableWidth - GUTTER) : inline ? 700 : 'calc(100% - 200px)';
+@@ -366,0 +381 @@
++      ref={viewportRef}
